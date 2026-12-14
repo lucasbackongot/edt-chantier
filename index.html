@@ -1,404 +1,170 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Planificateur de chantiers paysagers</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#234b37">
+<title>Chantier Planner — Supabase</title>
 <style>
-  :root{
-    --vert:#2f6b3a; --vert-clair:#e8f1e9; --texte:#1f2a22; --gris:#5d6b61;
-    --bord:#d5ddd6; --fond:#f6f8f6; --blanc:#fff; --alerte:#b3261e; --alerte-fond:#fdecea;
-    --avert:#8a5a00; --avert-fond:#fff4dc;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-       color:var(--texte);background:var(--fond);line-height:1.45;font-size:16px}
-  header{background:var(--vert);color:#fff;padding:14px 16px}
-  header h1{margin:0;font-size:1.25rem}
-  header p{margin:2px 0 0;opacity:.85;font-size:.9rem}
-  main{max-width:1000px;margin:0 auto;padding:16px}
-  section{background:var(--blanc);border:1px solid var(--bord);border-radius:10px;padding:16px;margin-bottom:16px}
-  h2{margin:0 0 12px;font-size:1.05rem;color:var(--vert)}
-  h3{margin:0 0 8px;font-size:.95rem}
-  label{display:block;font-size:.85rem;color:var(--gris);margin-bottom:4px}
-  input,select,textarea{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--bord);
-       border-radius:6px;background:#fff;color:var(--texte)}
-  input:focus,select:focus,textarea:focus{outline:2px solid var(--vert);outline-offset:0;border-color:var(--vert)}
-  .grille{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  .champs{display:grid;gap:10px}
-  .message{border-radius:8px;padding:12px 14px;margin-bottom:16px}
-  .message.erreur{background:var(--alerte-fond);color:var(--alerte);border:1px solid #f3b8b3}
-  .message.erreur pre{white-space:pre-wrap;background:#fff;color:var(--texte);padding:8px;border-radius:6px;
-       border:1px solid #f3b8b3;overflow:auto;font-size:.85rem;margin:8px 0 0}
-  .message.info{background:var(--vert-clair);color:var(--vert)}
-  .total{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
-  .total div{background:var(--vert-clair);border-radius:8px;padding:10px 14px;flex:1 1 150px}
-  .total strong{display:block;font-size:1.4rem;color:var(--vert)}
-  .total span{font-size:.8rem;color:var(--gris)}
-  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-  button{font:inherit;font-size:.9rem;padding:8px 12px;border-radius:6px;border:1px solid var(--vert);
-       background:#fff;color:var(--vert);cursor:pointer}
-  button:hover{background:var(--vert-clair)}
-  .tache{border:1px solid var(--bord);border-radius:8px;padding:12px;margin-bottom:10px;background:#fff}
-  .tache.inactive{background:#f2f2f2;opacity:.7}
-  .tache-entete{display:flex;gap:10px;align-items:flex-start}
-  .tache-entete input[type=checkbox]{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--vert)}
-  .tache-titre{font-weight:600}
-  .num{display:inline-block;min-width:1.8em;color:var(--gris);font-weight:400}
-  .details{display:grid;grid-template-columns:120px 120px 1fr;gap:10px;margin-top:10px;align-items:end}
-  .details .materiel{font-size:.9rem}
-  .meta{font-size:.85rem;color:var(--gris);margin-top:8px}
-  .badge{display:inline-block;font-size:.75rem;padding:1px 7px;border-radius:10px;background:var(--avert-fond);
-       color:var(--avert);margin-left:6px;vertical-align:middle;font-weight:500}
-  .avert{font-size:.85rem;color:var(--avert);background:var(--avert-fond);padding:6px 8px;border-radius:6px;margin-top:8px}
-  .sous{margin-top:10px;border-left:3px solid var(--vert-clair);padding-left:10px}
-  .sous-ligne{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center;margin-bottom:6px;font-size:.9rem}
-  .lien{background:none;border:none;color:var(--vert);text-decoration:underline;padding:0;font-size:.85rem}
-  .commentaire{font-size:.85rem;font-style:italic;color:var(--gris);margin-top:6px}
-  .cache{display:none}
-  footer{text-align:center;color:var(--gris);font-size:.8rem;padding:10px 0 24px}
-  @media (max-width:700px){
-    main{padding:10px}
-    section{padding:12px}
-    .grille{grid-template-columns:1fr}
-    .details{grid-template-columns:1fr 1fr}
-    .details .materiel{grid-column:1 / -1}
-  }
-  @media print{
-    header{background:none;color:var(--texte)}
-    .actions,button{display:none}
-    section{border:none;padding:0}
-    .tache.inactive{display:none}
-  }
+:root{--green:#234b37;--green2:#397451;--pale:#edf4ee;--bg:#f5f7f4;--text:#1f2b23;--muted:#68756c;--line:#dce5dd;--danger:#a52d2d;--amber:#865900;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}header{color:#fff;padding:24px max(18px,calc((100% - 1150px)/2));background:linear-gradient(120deg,#1d3d2c,#397451)}header h1{margin:0;font-size:clamp(25px,4vw,36px)}header p{margin:5px 0 0;color:#dce9df}main{width:min(1150px,calc(100% - 32px));margin:22px auto 50px}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:19px;margin-bottom:16px;box-shadow:0 8px 24px #1836220a}h2{margin:0 0 14px;color:var(--green);font-size:19px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}label{font-size:13px;font-weight:650;color:#435248}input,select{width:100%;min-width:0;padding:10px 11px;border:1px solid #cbd7cd;border-radius:9px;background:#fff;color:var(--text);font:inherit}input:focus,select:focus{outline:2px solid #a5c8ad;border-color:var(--green2)}button{border:0;border-radius:9px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}.primary{background:var(--green);color:white}.secondary{background:var(--pale);color:var(--green)}button:disabled{opacity:.45;cursor:not-allowed}.hint{font-size:13px;color:var(--muted);margin:7px 0 12px}.status{padding:12px 14px;border-radius:10px;margin-bottom:14px;background:#edf7ef;color:#24633b;border:1px solid #c9e3ce}.error{padding:14px;border:1px solid #efc4c4;border-radius:10px;background:#fff1f1;color:var(--danger);white-space:pre-wrap}.warning{padding:12px;border:1px solid #f0d39d;border-radius:10px;background:#fff5e4;color:var(--amber);margin:10px 0}.task-list{display:grid;gap:10px}.task{border:1px solid var(--line);border-radius:12px;padding:13px}.task.off{opacity:.55;background:#f8faf8}.task-head{display:flex;gap:10px;align-items:flex-start}.task-head input[type=checkbox]{width:19px;height:19px;margin:3px 0 0;accent-color:var(--green2);flex:0 0 auto}.task-name{font-weight:750}.task-comment,.muted{color:var(--muted);font-size:13px}.task-fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px 0 0 29px}.subtasks,.deps,.equipment{margin:10px 0 0 29px;padding:9px 11px;background:#f7faf7;border-radius:8px;font-size:13px}.subtasks ul{margin:5px 0 0;padding-left:18px}.subtask-row{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center;margin-top:6px}.total{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;background:var(--pale);border-radius:11px;padding:14px 16px}.total strong{font-size:20px;color:var(--green)}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.schedule-wrap{overflow:auto}.schedule{border-collapse:collapse;width:100%;min-width:650px}.schedule th,.schedule td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.schedule th{font-size:12px;color:var(--muted);background:#f7faf7}.slot{display:inline-block;background:#eaf3ec;border:1px solid #cfe0d2;border-radius:8px;padding:7px 9px;margin:2px;font-size:13px}.slot strong{display:block;color:var(--green)}.empty{text-align:center;padding:22px;color:var(--muted)}.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){main{width:calc(100% - 18px);margin-top:12px}.panel{padding:14px}.grid,.task-fields{grid-template-columns:1fr}.task-fields,.subtasks,.deps,.equipment{margin-left:0}header{padding:20px 15px}.subtask-row{grid-template-columns:1fr 100px}}
 </style>
 </head>
 <body>
-<header>
-  <h1>Planificateur de chantiers paysagers</h1>
-  <p>Préparation des tâches, durées et effectifs</p>
-</header>
-
+<header><h1>🌿 Chantier Planner</h1><p>Planification des chantiers paysagers — bibliothèque centralisée dans Supabase.</p></header>
 <main>
-  <div id="message" class="message info">Chargement des données…</div>
-
-  <div id="appli" class="cache">
-    <section>
-      <h2>1. Type de chantier</h2>
-      <label for="choixChantier">Chantier</label>
-      <select id="choixChantier"></select>
-    </section>
-
-    <section>
-      <h2>2. Informations</h2>
-      <div class="grille">
-        <div class="champs">
-          <h3>Entreprise</h3>
-          <div><label for="ent-nom">Raison sociale</label><input id="ent-nom" autocomplete="organization"></div>
-          <div><label for="ent-adresse">Adresse</label><input id="ent-adresse" autocomplete="street-address"></div>
-          <div><label for="ent-tel">Téléphone</label><input id="ent-tel" type="tel" autocomplete="tel"></div>
-          <div><label for="ent-email">E-mail</label><input id="ent-email" type="email" autocomplete="email"></div>
-          <div><label for="ent-siret">SIRET</label><input id="ent-siret" inputmode="numeric"></div>
-        </div>
-        <div class="champs">
-          <h3>Client</h3>
-          <div><label for="cli-nom">Nom</label><input id="cli-nom"></div>
-          <div><label for="cli-adresse">Adresse du chantier</label><input id="cli-adresse"></div>
-          <div><label for="cli-tel">Téléphone</label><input id="cli-tel" type="tel"></div>
-          <div><label for="cli-email">E-mail</label><input id="cli-email" type="email"></div>
-          <div><label for="cli-date">Date de début souhaitée</label><input id="cli-date" type="date"></div>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <h2>3. Tâches</h2>
-      <div class="total">
-        <div><strong id="totalJours">0</strong><span>jours de travail cumulés (tâches cochées)</span></div>
-        <div><strong id="totalJH">0</strong><span>jours-homme (durée × effectif)</span></div>
-        <div><strong id="nbTaches">0</strong><span>tâches retenues</span></div>
-      </div>
-      <div class="actions">
-        <button type="button" id="toutCocher">Tout cocher</button>
-        <button type="button" id="toutDecocher">Tout décocher</button>
-        <button type="button" id="reinit">Rétablir les valeurs d'origine</button>
-      </div>
-      <div id="listeTaches"></div>
-    </section>
-  </div>
+<div id="connection-status" class="status">Connexion à la base de données…</div>
+<div id="app-error" hidden></div>
+<section class="panel"><h2>1. Chantier et équipe</h2><div class="grid">
+<div class="field"><label for="chantier-select">Type de chantier</label><select id="chantier-select" disabled><option>Chargement…</option></select></div>
+<div class="field"><label for="client-name">Nom du client</label><input id="client-name" placeholder="Nom du client"></div>
+<div class="field"><label for="start-date">Date de début</label><input id="start-date" type="date"></div>
+<div class="field"><label for="team-size">Effectif disponible dans l'équipe</label><input id="team-size" type="number" min="1" step="1" value="3"></div>
+</div></section>
+<section class="panel"><h2>2. Informations de l'entreprise</h2><div class="grid">
+<div class="field"><label for="company-name">Entreprise</label><input id="company-name" placeholder="Nom de l'entreprise"></div>
+<div class="field"><label for="company-contact">Responsable</label><input id="company-contact" placeholder="Nom du responsable"></div>
+<div class="field"><label for="company-phone">Téléphone</label><input id="company-phone" type="tel" placeholder="Téléphone"></div>
+<div class="field"><label for="company-email">E-mail</label><input id="company-email" type="email" placeholder="contact@entreprise.fr"></div>
+<div class="field"><label for="client-phone">Téléphone client</label><input id="client-phone" type="tel" placeholder="Téléphone"></div>
+<div class="field"><label for="client-email">E-mail client</label><input id="client-email" type="email" placeholder="client@exemple.fr"></div>
+<div class="field" style="grid-column:span 2"><label for="client-address">Adresse du chantier</label><input id="client-address" placeholder="Adresse du chantier"></div>
+</div></section>
+<section class="panel"><h2>3. Tâches du chantier</h2><p class="hint">Coche les tâches à planifier. Les durées et effectifs peuvent être ajustés. Pour une tâche composée de sous-tâches, la durée totale est calculée à partir de celles-ci.</p><div id="tasks" class="task-list"><div class="empty">Chargement des tâches…</div></div></section>
+<section class="panel"><h2>4. Récapitulatif</h2><div class="total"><div><span class="muted">Durée totale sélectionnée</span><br><strong id="total-days">—</strong></div><div><span class="muted">Tâches sélectionnées</span><br><strong id="total-count">—</strong></div></div><div class="actions"><button class="primary" id="calculate">Recalculer le planning</button><button class="secondary" id="export-ics" disabled>Exporter le planning (.ics)</button></div><p class="hint">Le calcul utilise des demi-journées de travail : 8 h–12 h et 14 h–18 h. Les week-ends sont ignorés. Les dépendances doivent être terminées avant le démarrage de la tâche suivante.</p></section>
+<section class="panel"><h2>5. Planning calculé</h2><div id="planning-summary" class="hint">Recalcule le planning pour afficher les créneaux.</div><div id="planning" class="schedule-wrap"><div class="empty">Aucun planning calculé.</div></div></section>
+<p class="footer">Chantier Planner · Supabase · Interface responsive</p>
 </main>
-<footer>Données chargées depuis <code>chantiers.json</code></footer>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-(function () {
-  "use strict";
+'use strict';
+// La clé publishable est conçue pour être utilisée dans le navigateur.
+// La sécurité réelle des données est assurée par les politiques RLS configurées dans Supabase.
+const SUPABASE_URL = 'https://hyunjzbizxdajnkrveoo.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_YMm6IiG5KKyjn2UJ_YEbhg_YTBOgzL5';
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const $ = id => document.getElementById(id);
+let chantierLibrary = [], tasks = [], lastEvents = [], lastPlan = null;
 
-  const FICHIER = "chantiers.json"; // chemin relatif (GitHub Pages en sous-dossier)
-  const el = (id) => document.getElementById(id);
+function showError(message) {
+  $('app-error').hidden = false; $('app-error').className = 'error'; $('app-error').textContent = message;
+  $('connection-status').hidden = true; $('chantier-select').disabled = true;
+  $('tasks').innerHTML = '<div class="empty">Impossible de charger les tâches.</div>';
+}
+function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function taskDuration(t) { return Array.isArray(t.sous_taches) ? t.sous_taches.reduce((s, st) => s + Number(st.duree_jours), 0) : Number(t.duree_jours); }
+function sortTasks(list) { return [...list].sort((a,b) => (a.ordre ?? 0) - (b.ordre ?? 0)); }
 
-  let chantiers = [];   // données d'origine (jamais modifiées)
-  let etat = null;      // copie de travail du chantier sélectionné
-
-  /* ---------- Utilitaires ---------- */
-  function echapper(t) {
-    return String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+async function loadChantiers() {
+  try {
+    // Requête relationnelle : chantiers -> tâches -> sous-tâches.
+    const { data, error } = await supabase
+      .from('chantiers')
+      .select('id, nom, taches(id, nom, duree_jours, effectif, materiel, apres, commentaire, ordre, sous_taches(id, nom, duree_jours, ordre))')
+      .order('nom', { ascending: true });
+    if (error) throw error;
+    if (!Array.isArray(data) || data.length === 0) throw new Error('Aucun chantier trouvé. Vérifie que les tables sont créées et que les données ont été importées dans Supabase.');
+    chantierLibrary = data.map(c => ({...c, taches: sortTasks(c.taches || []).map(t => ({...t, apres: t.apres || [], sous_taches: sortTasks(t.sous_taches || [])}))}));
+    $('chantier-select').innerHTML = '';
+    chantierLibrary.forEach((c, i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = c.nom; $('chantier-select').appendChild(o); });
+    $('chantier-select').disabled = false;
+    $('chantier-select').addEventListener('change', selectChantier);
+    $('connection-status').textContent = `Connecté à Supabase · ${chantierLibrary.length} chantier(s) chargé(s)`;
+    selectChantier();
+  } catch (error) {
+    console.error('Erreur Supabase :', error);
+    showError(`Impossible de charger les chantiers depuis Supabase.\n\n${error.message || error}\n\nÀ vérifier :\n• Le script SQL de création des tables a bien été exécuté.\n• Les tables chantiers, taches et sous_taches contiennent des données.\n• Les politiques RLS autorisent la lecture (SELECT) pour anon.\n• La Data API est activée dans les paramètres du projet.`);
   }
-  function fmt(n) {
-    return (Math.round(n * 100) / 100).toLocaleString("fr-FR");
-  }
-  function jours(n) {
-    return fmt(n) + (n > 1 ? " jours" : " jour");
-  }
-  function estPasDemiJour(n) {
-    return typeof n === "number" && isFinite(n) && n >= 0 && Math.abs(n * 2 - Math.round(n * 2)) < 1e-9;
-  }
-  function afficherErreur(titre, detail, extrait) {
-    const m = el("message");
-    m.className = "message erreur";
-    m.innerHTML = "<strong>" + echapper(titre) + "</strong><br>" + detail +
-      (extrait ? "<pre>" + echapper(extrait) + "</pre>" : "");
-    m.classList.remove("cache");
-    el("appli").classList.add("cache");
-  }
-
-  /* ---------- Erreur de syntaxe JSON : retrouver la ligne ---------- */
-  function positionErreurJSON(err, texte) {
-    const msg = err.message || "";
-    let m = msg.match(/line (\d+) column (\d+)/i);          // Firefox, Chrome récents
-    if (m) return { ligne: +m[1], colonne: +m[2] };
-    m = msg.match(/position (\d+)/i);                         // Chrome / Edge
-    if (m) {
-      const avant = texte.slice(0, +m[1]).split("\n");
-      return { ligne: avant.length, colonne: avant[avant.length - 1].length + 1 };
+}
+function selectChantier() {
+  const c = chantierLibrary[Number($('chantier-select').value)];
+  tasks = (c?.taches || []).map(t => ({...t, selected: true, editedDuration: taskDuration(t), editedStaff: Number(t.effectif), editedStartDate: ''}));
+  renderTasks(); resetPlanning();
+}
+function renderTasks() {
+  const host = $('tasks'); host.innerHTML = '';
+  if (!tasks.length) { host.innerHTML = '<div class="empty">Aucune tâche dans ce chantier.</div>'; updateTotals(); return; }
+  tasks.forEach(task => {
+    const card = document.createElement('article'); card.className = `task${task.selected ? '' : ' off'}`;
+    const head = document.createElement('div'); head.className = 'task-head';
+    const check = document.createElement('input'); check.type = 'checkbox'; check.checked = task.selected; check.setAttribute('aria-label', `Planifier ${task.nom}`);
+    check.addEventListener('change', () => { task.selected = check.checked; card.classList.toggle('off', !task.selected); updateTotals(); resetPlanning(); });
+    const nameWrap = document.createElement('div'); nameWrap.style.flex = '1';
+    const name = document.createElement('div'); name.className = 'task-name'; name.textContent = task.nom; nameWrap.appendChild(name);
+    if (task.commentaire) { const comment = document.createElement('div'); comment.className = 'task-comment'; comment.textContent = task.commentaire; nameWrap.appendChild(comment); }
+    head.append(check, nameWrap); card.appendChild(head);
+    const fields = document.createElement('div'); fields.className = 'task-fields';
+    const durationField = document.createElement('div'); durationField.className = 'field';
+    const durationLabel = document.createElement('label'); durationLabel.textContent = task.sous_taches.length ? 'Durée totale (calculée)' : 'Durée (jours)';
+    const durationInput = document.createElement('input'); durationInput.type = 'number'; durationInput.min = '0.5'; durationInput.step = '0.5'; durationInput.value = String(task.editedDuration); durationInput.disabled = task.sous_taches.length > 0;
+    durationInput.title = task.sous_taches.length ? 'La durée est la somme des sous-tâches.' : '';
+    durationInput.addEventListener('change', () => { const v = Number(durationInput.value); if (Number.isFinite(v) && v >= 0.5 && Number.isInteger(v*2)) { task.editedDuration = v; resetPlanning(); updateTotals(); } else durationInput.value = task.editedDuration; });
+    durationField.append(durationLabel, durationInput);
+    const staffField = document.createElement('div'); staffField.className = 'field'; const staffLabel = document.createElement('label'); staffLabel.textContent = 'Effectif (personnes)';
+    const staffInput = document.createElement('input'); staffInput.type = 'number'; staffInput.min = '1'; staffInput.step = '1'; staffInput.value = String(task.editedStaff);
+    staffInput.addEventListener('change', () => { const v = Number(staffInput.value); if (Number.isInteger(v) && v >= 1) { task.editedStaff = v; resetPlanning(); } else staffInput.value = task.editedStaff; }); staffField.append(staffLabel, staffInput);
+    const dateField = document.createElement('div'); dateField.className = 'field'; const dateLabel = document.createElement('label'); dateLabel.textContent = 'Date au plus tôt';
+    const dateInput = document.createElement('input'); dateInput.type = 'date'; dateInput.value = task.editedStartDate;
+    dateInput.addEventListener('change', () => { task.editedStartDate = dateInput.value; resetPlanning(); }); dateField.append(dateLabel, dateInput);
+    fields.append(durationField, staffField, dateField); card.appendChild(fields);
+    if (task.sous_taches.length) {
+      const sub = document.createElement('div'); sub.className = 'subtasks'; const title = document.createElement('strong'); title.textContent = 'Sous-tâches — modifier les durées ici'; sub.appendChild(title);
+      task.sous_taches.forEach(st => { const row = document.createElement('div'); row.className = 'subtask-row'; const label = document.createElement('span'); label.textContent = st.nom; const input = document.createElement('input'); input.type = 'number'; input.min = '0'; input.step = '0.5'; input.value = String(st.duree_jours); input.setAttribute('aria-label', `Durée ${st.nom}`); input.addEventListener('change', () => { const v = Number(input.value); if (Number.isFinite(v) && v >= 0 && Number.isInteger(v*2)) { st.duree_jours = v; task.editedDuration = taskDuration(task); durationInput.value = String(task.editedDuration); updateTotals(); resetPlanning(); } else input.value = st.duree_jours; }); row.append(label,input); sub.appendChild(row); });
+      card.appendChild(sub);
     }
-    return null;
+    const deps = document.createElement('div'); deps.className = 'deps';
+    const depNames = task.apres.map(id => tasks.find(t => t.id === id)?.nom || id);
+    deps.textContent = `Dépendances : ${depNames.length ? depNames.join(', ') : 'aucune dépendance renseignée'}`; card.appendChild(deps);
+    const material = document.createElement('div'); material.className = 'equipment'; material.textContent = `Matériel : ${task.materiel || 'Non renseigné'}`; card.appendChild(material);
+    host.appendChild(card);
+  });
+  updateTotals();
+}
+function formatDays(n) { return `${new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1}).format(n)} jour${n > 1 ? 's' : ''}`; }
+function updateTotals() { const selected = tasks.filter(t => t.selected); $('total-days').textContent = formatDays(selected.reduce((s,t)=>s+t.editedDuration,0)); $('total-count').textContent = `${selected.length} / ${tasks.length}`; }
+function resetPlanning() { lastEvents = []; lastPlan = null; $('export-ics').disabled = true; $('planning-summary').textContent = 'Paramètres modifiés : clique sur « Recalculer le planning » pour mettre à jour le calendrier.'; $('planning').innerHTML = '<div class="empty">Planning à recalculer.</div>'; }
+function nextSlot(date, half) { const d = new Date(date+'T12:00:00'); let h = half+1; if (h > 1) { h=0; d.setDate(d.getDate()+1); } while (d.getDay()===0 || d.getDay()===6) d.setDate(d.getDate()+1); return {date:d.toISOString().slice(0,10), half:h}; }
+function renderSchedule(events, capacity) {
+  if (!events.length) { $('planning').innerHTML = '<div class="empty">Aucun créneau n’a pu être planifié.</div>'; return; }
+  const days = new Map(); events.forEach(e => { if (!days.has(e.date)) days.set(e.date,[]); days.get(e.date).push(e); });
+  let html = '<table class="schedule"><thead><tr><th>Date</th><th>Horaire</th><th>Tâches</th><th>Effectif mobilisé</th></tr></thead><tbody>';
+  [...days.entries()].sort(([a],[b])=>a.localeCompare(b)).forEach(([date, list]) => [0,1].forEach(half => { const group = list.filter(e=>e.half===half); if (!group.length) return; const used=group.reduce((s,e)=>s+e.task.editedStaff,0); html += `<tr><td><strong>${new Date(date+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})}</strong></td><td>${half===0?'08 h – 12 h':'14 h – 18 h'}</td><td>${group.map(e=>`<span class="slot"><strong>${escapeHtml(e.task.nom)}</strong><small>${e.task.editedStaff} pers. · ${escapeHtml(e.task.materiel||'Matériel non renseigné')}</small></span>`).join('')}</td><td>${used} / ${capacity}</td></tr>`; }));
+  html += '</tbody></table>'; $('planning').innerHTML = html;
+}
+function calculatePlanning() {
+  const selected = tasks.filter(t=>t.selected); const capacity = Math.floor(Number($('team-size').value)); const base = $('start-date').value;
+  if (!base) { $('planning-summary').innerHTML = '<div class="warning">Choisis une date de début pour calculer le planning.</div>'; return; }
+  if (!Number.isInteger(capacity) || capacity < 1) { $('planning-summary').innerHTML = '<div class="warning">L’effectif disponible doit être un entier supérieur ou égal à 1.</div>'; return; }
+  const warnings = []; const tooLarge = selected.filter(t=>t.editedStaff>capacity);
+  tooLarge.forEach(t=>warnings.push(`« ${t.nom} » demande ${t.editedStaff} personnes, mais seulement ${capacity} sont disponibles.`));
+  const schedulable = selected.filter(t=>t.editedStaff<=capacity);
+  const selectedIds = new Set(schedulable.map(t=>t.id));
+  schedulable.forEach(t=>t.apres.forEach(id=>{ if (!selectedIds.has(id)) warnings.push(`La tâche « ${t.nom} » dépend d’une tâche non sélectionnée ou non disponible (${id}).`); }));
+  const indegree = new Map(schedulable.map(t=>[t.id,0])); const graph = new Map(schedulable.map(t=>[t.id,[]]));
+  schedulable.forEach(t=>t.apres.filter(id=>selectedIds.has(id)).forEach(id=>{ indegree.set(t.id,indegree.get(t.id)+1); graph.get(id).push(t.id); }));
+  const queue = schedulable.filter(t=>indegree.get(t.id)===0).map(t=>t.id), order=[];
+  while(queue.length){const id=queue.shift();order.push(id);graph.get(id).forEach(next=>{indegree.set(next,indegree.get(next)-1);if(indegree.get(next)===0)queue.push(next);});}
+  if(order.length!==schedulable.length){$('planning-summary').innerHTML='<div class="error">Des dépendances circulaires ont été détectées. Corrige les dépendances dans la base Supabase.</div>';return;}
+  const remaining = new Map(schedulable.map(t=>[t.id,Math.round(t.editedDuration*2)])); const completed=new Set(); const events=[]; let cursor={date:base,half:0}; let guard=0;
+  while(completed.size<schedulable.length && guard++<10000){
+    let used=0; const scheduled=[];
+    const ready=order.map(id=>schedulable.find(t=>t.id===id)).filter(t=>!completed.has(t.id)&&remaining.get(t.id)>0&&t.apres.filter(id=>selectedIds.has(id)).every(id=>completed.has(id))&&(!t.editedStartDate||cursor.date>=t.editedStartDate));
+    for(const t of ready){if(used+t.editedStaff<=capacity){used+=t.editedStaff;scheduled.push(t);remaining.set(t.id,remaining.get(t.id)-1);events.push({task:t,date:cursor.date,half:cursor.half});}}
+    scheduled.forEach(t=>{if(remaining.get(t.id)===0)completed.add(t.id);});
+    if(!scheduled.length && ready.length===0){const waiting=schedulable.filter(t=>!completed.has(t.id));const future=waiting.map(t=>t.editedStartDate).filter(d=>d&&d>cursor.date).sort();if(future.length){cursor={date:future[0],half:0};continue;}if(waiting.length){warnings.push('Certaines tâches n’ont pas pu être planifiées. Vérifie leurs dépendances et leurs dates au plus tôt.');break;}}
+    cursor=nextSlot(cursor.date,cursor.half);
   }
-  function extraitLignes(texte, ligne) {
-    const lignes = texte.split("\n");
-    const debut = Math.max(0, ligne - 3), fin = Math.min(lignes.length, ligne + 2);
-    let out = "";
-    for (let i = debut; i < fin; i++) {
-      out += (i + 1 === ligne ? "→ " : "  ") + String(i + 1).padStart(4) + " | " + lignes[i] + "\n";
-    }
-    return out;
-  }
-
-  /* ---------- Validation du contenu ---------- */
-  function valider(donnees) {
-    const pb = [];
-    if (!Array.isArray(donnees)) return ["Le fichier doit contenir une liste de chantiers entre crochets [ … ]."];
-    if (donnees.length === 0) pb.push("La liste des chantiers est vide.");
-    donnees.forEach((c, ci) => {
-      const ref = "Chantier n°" + (ci + 1) + (c && c.nom ? " (« " + c.nom + " »)" : "");
-      if (!c || typeof c !== "object") { pb.push(ref + " : ce n'est pas un objet."); return; }
-      if (!c.nom) pb.push(ref + " : champ « nom » manquant.");
-      if (!Array.isArray(c.taches)) { pb.push(ref + " : champ « taches » manquant ou pas une liste."); return; }
-      const ids = new Set();
-      c.taches.forEach((t, ti) => {
-        const rt = ref + ", tâche n°" + (ti + 1) + (t && t.nom ? " (« " + t.nom + " »)" : "");
-        if (!t || typeof t !== "object") { pb.push(rt + " : ce n'est pas un objet."); return; }
-        if (t.id === undefined || t.id === "") pb.push(rt + " : champ « id » manquant.");
-        else if (ids.has(t.id)) pb.push(rt + " : l'id « " + t.id + " » est utilisé deux fois.");
-        else ids.add(t.id);
-        if (!t.nom) pb.push(rt + " : champ « nom » manquant.");
-        if (Array.isArray(t.sous_taches) && t.sous_taches.length) {
-          t.sous_taches.forEach((s, si) => {
-            const rs = rt + ", sous-tâche n°" + (si + 1);
-            if (!s || !s.nom) pb.push(rs + " : champ « nom » manquant.");
-            if (!estPasDemiJour(s && s.duree_jours)) pb.push(rs + " : « duree_jours » doit être un nombre par pas de 0.5 (reçu : " + JSON.stringify(s && s.duree_jours) + ").");
-          });
-        } else if (t.sous_taches !== undefined && !Array.isArray(t.sous_taches)) {
-          pb.push(rt + " : « sous_taches » doit être une liste.");
-        } else if (!estPasDemiJour(t.duree_jours)) {
-          pb.push(rt + " : « duree_jours » doit être un nombre par pas de 0.5 (reçu : " + JSON.stringify(t.duree_jours) + ").");
-        }
-        if (!Number.isInteger(t.effectif) || t.effectif < 1) pb.push(rt + " : « effectif » doit être un nombre entier ≥ 1 (reçu : " + JSON.stringify(t.effectif) + ").");
-        if (t.materiel === undefined) pb.push(rt + " : champ « materiel » manquant.");
-        if (!Array.isArray(t.apres)) pb.push(rt + " : « apres » doit être une liste (même vide : []).");
-      });
-      c.taches.forEach((t, ti) => {
-        if (t && Array.isArray(t.apres)) t.apres.forEach((a) => {
-          if (!ids.has(a)) pb.push(ref + ", tâche « " + (t.nom || ti + 1) + " » : « apres » cite l'id « " + a + " » qui n'existe pas dans ce chantier.");
-          if (a === t.id) pb.push(ref + ", tâche « " + t.nom + " » : une tâche ne peut pas dépendre d'elle-même.");
-        });
-      });
-    });
-    return pb;
-  }
-
-  /* ---------- Chargement ---------- */
-  async function charger() {
-    if (location.protocol === "file:") {
-      afficherErreur("Le fichier ne peut pas être chargé en ouvrant index.html directement.",
-        "Le navigateur bloque la lecture de <code>chantiers.json</code> depuis le disque. Publiez le dossier sur GitHub Pages, ou lancez un petit serveur local (ex. <code>python -m http.server</code> dans le dossier) puis ouvrez <code>http://localhost:8000</code>.");
-      return;
-    }
-    let rep, texte;
-    try {
-      rep = await fetch(FICHIER, { cache: "no-cache" });
-    } catch (e) {
-      afficherErreur("Impossible de joindre le fichier chantiers.json.", "Vérifiez votre connexion. Détail technique : " + echapper(e.message));
-      return;
-    }
-    if (!rep.ok) {
-      afficherErreur("Fichier chantiers.json introuvable (erreur " + rep.status + ").",
-        "Le fichier doit se trouver dans le même dossier que <code>index.html</code>, avec ce nom exact (minuscules, sans espace).");
-      return;
-    }
-    texte = await rep.text();
-    let donnees;
-    try {
-      donnees = JSON.parse(texte.replace(/^﻿/, ""));
-    } catch (e) {
-      const pos = positionErreurJSON(e, texte);
-      afficherErreur("Le fichier chantiers.json contient une erreur de syntaxe.",
-        (pos ? "Problème vers la <strong>ligne " + pos.ligne + "</strong>, colonne " + pos.colonne + ". " : "") +
-        "Causes fréquentes : virgule manquante ou en trop, guillemet oublié, crochet ou accolade non fermé.<br><small>Message du navigateur : " + echapper(e.message) + "</small>",
-        pos ? extraitLignes(texte, pos.ligne) : "");
-      return;
-    }
-    const pb = valider(donnees);
-    if (pb.length) {
-      afficherErreur("Le fichier chantiers.json est lisible mais incomplet ou incorrect (" + pb.length + " problème" + (pb.length > 1 ? "s" : "") + ").",
-        "<ul><li>" + pb.slice(0, 30).map(echapper).join("</li><li>") + "</li></ul>" + (pb.length > 30 ? "… et " + (pb.length - 30) + " autres." : ""));
-      return;
-    }
-    chantiers = donnees;
-    initialiser();
-  }
-
-  /* ---------- Modèle de travail ---------- */
-  function copieTravail(c) {
-    return {
-      nom: c.nom,
-      taches: c.taches.map((t) => ({
-        source: t,
-        active: true,
-        effectif: t.effectif,
-        duree: t.duree_jours,
-        sous: Array.isArray(t.sous_taches) && t.sous_taches.length
-          ? t.sous_taches.map((s) => ({ nom: s.nom, duree: s.duree_jours, origine: s.duree_jours }))
-          : null,
-        ouvert: true
-      }))
-    };
-  }
-  function dureeTache(t) {
-    return t.sous ? t.sous.reduce((s, x) => s + x.duree, 0) : t.duree;
-  }
-  function dureeOrigine(t) {
-    return t.sous ? t.source.sous_taches.reduce((s, x) => s + x.duree_jours, 0) : t.source.duree_jours;
-  }
-  function trouver(id) {
-    return etat.taches.find((t) => t.source.id === id);
-  }
-
-  /* ---------- Affichage ---------- */
-  function initialiser() {
-    el("message").classList.add("cache");
-    el("appli").classList.remove("cache");
-    const sel = el("choixChantier");
-    sel.innerHTML = chantiers.map((c, i) => '<option value="' + i + '">' + echapper(c.nom) + "</option>").join("");
-    sel.addEventListener("change", () => { etat = copieTravail(chantiers[+sel.value]); rendre(); });
-    el("toutCocher").addEventListener("click", () => { etat.taches.forEach((t) => (t.active = true)); rendre(); });
-    el("toutDecocher").addEventListener("click", () => { etat.taches.forEach((t) => (t.active = false)); rendre(); });
-    el("reinit").addEventListener("click", () => { etat = copieTravail(chantiers[+sel.value]); rendre(); });
-    el("listeTaches").addEventListener("change", surModif);
-    el("listeTaches").addEventListener("click", surClic);
-    etat = copieTravail(chantiers[0]);
-    rendre();
-  }
-
-  function rendre() {
-    const html = etat.taches.map((t, i) => {
-      const s = t.source;
-      const d = dureeTache(t);
-      const modifie = d !== dureeOrigine(t) || t.effectif !== s.effectif;
-      const deps = s.apres.map((id) => { const x = trouver(id); return x ? x.source.nom : id; });
-      const depsInactives = s.apres.map(trouver).filter((x) => x && !x.active).map((x) => x.source.nom);
-      const materiel = Array.isArray(s.materiel) ? s.materiel.join(", ") : s.materiel;
-
-      let sousHtml = "";
-      if (t.sous) {
-        sousHtml = '<div class="sous"><button type="button" class="lien" data-action="plier" data-i="' + i + '">' +
-          (t.ouvert ? "Masquer" : "Afficher") + " les " + t.sous.length + " sous-tâches</button>" +
-          (t.ouvert ? '<div style="margin-top:8px">' + t.sous.map((x, j) =>
-            '<div class="sous-ligne"><span>' + echapper(x.nom) + (x.duree !== x.origine ? '<span class="badge">modifié</span>' : "") + "</span>" +
-            '<input type="number" min="0" step="0.5" inputmode="decimal" aria-label="Durée en jours : ' + echapper(x.nom) + '" data-champ="sous" data-i="' + i + '" data-j="' + j + '" value="' + x.duree + '"' + (t.active ? "" : " disabled") + "></div>"
-          ).join("") + "</div>" : "") + "</div>";
-      }
-
-      return '<div class="tache' + (t.active ? "" : " inactive") + '">' +
-        '<div class="tache-entete">' +
-          '<input type="checkbox" id="chk-' + i + '" data-champ="active" data-i="' + i + '"' + (t.active ? " checked" : "") + ">" +
-          '<label for="chk-' + i + '" class="tache-titre" style="color:inherit;font-size:1rem;margin:0">' +
-            '<span class="num">' + (i + 1) + ".</span>" + echapper(s.nom) + (modifie ? '<span class="badge">modifié</span>' : "") +
-          "</label>" +
-        "</div>" +
-        '<div class="details">' +
-          "<div><label for=\"dur-" + i + '">Durée (jours)</label>' +
-            '<input id="dur-' + i + '" type="number" min="0" step="0.5" inputmode="decimal" data-champ="duree" data-i="' + i + '" value="' + d + '"' +
-            (t.sous ? ' disabled title="Somme des sous-tâches"' : (t.active ? "" : " disabled")) + "></div>" +
-          "<div><label for=\"eff-" + i + '">Effectif</label>' +
-            '<input id="eff-' + i + '" type="number" min="1" step="1" inputmode="numeric" data-champ="effectif" data-i="' + i + '" value="' + t.effectif + '"' + (t.active ? "" : " disabled") + "></div>" +
-          '<div class="materiel"><label>Matériel</label>' + echapper(materiel || "—") + "</div>" +
-        "</div>" +
-        '<div class="meta">' + (deps.length ? "À faire après : " + deps.map(echapper).join(", ") : "Aucune tâche préalable") +
-          (t.sous ? " · Durée = somme des sous-tâches" : "") +
-          (modifie ? ' · <button type="button" class="lien" data-action="annuler" data-i="' + i + '">valeurs d\'origine : ' + jours(dureeOrigine(t)) + ", " + s.effectif + " pers.</button>" : "") +
-        "</div>" +
-        (s.commentaire ? '<div class="commentaire">' + echapper(s.commentaire) + "</div>" : "") +
-        (t.active && depsInactives.length ? '<div class="avert">Attention : cette tâche dépend de « ' + depsInactives.map(echapper).join(" », « ") + " », qui n'est pas cochée.</div>" : "") +
-        sousHtml +
-      "</div>";
-    }).join("");
-    el("listeTaches").innerHTML = html;
-    totaux();
-  }
-
-  function totaux() {
-    const actives = etat.taches.filter((t) => t.active);
-    const tj = actives.reduce((s, t) => s + dureeTache(t), 0);
-    const jh = actives.reduce((s, t) => s + dureeTache(t) * t.effectif, 0);
-    el("totalJours").textContent = fmt(tj);
-    el("totalJH").textContent = fmt(jh);
-    el("nbTaches").textContent = actives.length + " / " + etat.taches.length;
-  }
-
-  function lireDemiJour(input, ancien) {
-    let v = parseFloat(String(input.value).replace(",", "."));
-    if (!isFinite(v) || v < 0) return ancien;
-    return Math.round(v * 2) / 2; // arrondi au demi-jour
-  }
-
-  function surModif(e) {
-    const c = e.target.dataset.champ;
-    if (!c) return;
-    const t = etat.taches[+e.target.dataset.i];
-    if (c === "active") t.active = e.target.checked;
-    else if (c === "duree") t.duree = lireDemiJour(e.target, t.duree);
-    else if (c === "sous") { const s = t.sous[+e.target.dataset.j]; s.duree = lireDemiJour(e.target, s.duree); }
-    else if (c === "effectif") {
-      const v = parseInt(e.target.value, 10);
-      if (Number.isInteger(v) && v >= 1) t.effectif = v;
-    }
-    rendre();
-  }
-
-  function surClic(e) {
-    const a = e.target.dataset.action;
-    if (!a) return;
-    const t = etat.taches[+e.target.dataset.i];
-    if (a === "plier") t.ouvert = !t.ouvert;
-    if (a === "annuler") {
-      t.duree = t.source.duree_jours;
-      t.effectif = t.source.effectif;
-      if (t.sous) t.sous.forEach((s) => (s.duree = s.origine));
-    }
-    rendre();
-  }
-
-  charger();
-})();
+  if(guard>=10000)warnings.push('La limite de calcul a été atteinte. Vérifie les dates et dépendances.');
+  const missing=schedulable.filter(t=>!completed.has(t.id)); if(missing.length)warnings.push(`Tâches non planifiées : ${missing.map(t=>t.nom).join(', ')}.`);
+  lastEvents=events; lastPlan={capacity,base,chantier:chantierLibrary[Number($('chantier-select').value)]?.nom||'Chantier',client:$('client-name').value||'Non renseigné'};
+  renderSchedule(events,capacity); $('export-ics').disabled=!events.length;
+  const summary=`${completed.size} / ${selected.length} tâche(s) planifiée(s) · Équipe disponible : ${capacity} personne(s) · Chantier : ${lastPlan.chantier}`;
+  $('planning-summary').innerHTML=`<div class="${warnings.length?'warning':'status'}">${escapeHtml(summary)}${warnings.length?'<br><br>'+warnings.map(escapeHtml).join('<br>'):''}</div>`;
+}
+function icsEscape(s){return String(s??'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');}
+function exportICS(){if(!lastPlan||!lastEvents.length)return;const now=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Chantier Planner//Supabase//FR','CALSCALE:GREGORIAN','METHOD:PUBLISH'];lastEvents.forEach(e=>{const start=e.half===0?'080000':'140000',end=e.half===0?'120000':'180000';const ymd=e.date.replace(/-/g,'');const description=`Chantier : ${lastPlan.chantier}\nClient : ${lastPlan.client}\nEffectif : ${e.task.editedStaff} personne(s)\nMatériel : ${e.task.materiel||'Non renseigné'}\nHoraire : ${e.half===0?'08:00–12:00':'14:00–18:00'}`;lines.push('BEGIN:VEVENT',`UID:${e.task.id}-${ymd}-${e.half}@chantier-planner`,`DTSTAMP:${now}`,`DTSTART:${ymd}T${start}`,`DTEND:${ymd}T${end}`,`SUMMARY:${icsEscape(e.task.nom)} - ${icsEscape(lastPlan.chantier)}`,`DESCRIPTION:${icsEscape(description)}`,'END:VEVENT');});lines.push('END:VCALENDAR');const blob=new Blob([lines.join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='planning-chantier.ics';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);}
+$('calculate').addEventListener('click',calculatePlanning);$('export-ics').addEventListener('click',exportICS);
+const now=new Date();$('start-date').value=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+loadChantiers();
 </script>
-</body>
-</html>
+</body></html>
