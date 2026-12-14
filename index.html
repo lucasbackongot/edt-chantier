@@ -42,7 +42,7 @@
 // La sécurité réelle des données est assurée par les politiques RLS configurées dans Supabase.
 const SUPABASE_URL = 'https://hyunjzbizxdajnkrveoo.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_YMm6IiG5KKyjn2UJ_YEbhg_YTBOgzL5';
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $ = id => document.getElementById(id);
 let chantierLibrary = [], tasks = [], lastEvents = [], lastPlan = null;
 
@@ -58,7 +58,7 @@ function sortTasks(list) { return [...list].sort((a,b) => (a.ordre ?? 0) - (b.or
 async function loadChantiers() {
   try {
     // Requête relationnelle : chantiers -> tâches -> sous-tâches.
-    const { data, error } = await supabase
+    const { data, error } = await supabaseClient
       .from('chantiers')
       .select('id, nom, taches(id, nom, duree_jours, effectif, materiel, apres, commentaire, ordre, sous_taches(id, nom, duree_jours, ordre))')
       .order('nom', { ascending: true });
